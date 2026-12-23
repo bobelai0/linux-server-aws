@@ -1,0 +1,28 @@
+Before the restore, web02 has the starter page:
+  <p>Welcome to our website.</p>
+
+$ sudo restore-site.sh
+site-Wed.tar.gz: OK
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+Restored site-Wed.tar.gz
+
+After:
+  <p>Welcome to our website.</p>
+  <p>The office is open Monday to Friday, 9 to 5.</p>
+
+since launch: 144s
+
+
+Every file under /etc/nginx, the systemd override and the site had the same
+checksum on both servers, and the site's owner and permissions matched.
+
+
+Restoring a damaged backup:
+
+$ sudo restore-site.sh site-Damaged.tar.gz
+site-Damaged.tar.gz: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+exit code: 1
+website not changed
+website: 200

@@ -1,0 +1,41 @@
+Alarm history from CloudWatch for web01, oldest first. Times are UTC.
+
+cpu: INSUFFICIENT_DATA -> OK
+    1 datapoint [28.7 (12:17)] was not greater than the threshold (80.0).
+    email: succeeded
+
+website: INSUFFICIENT_DATA -> OK
+    1 datapoint [1.0 (12:21)] was not less than the threshold (1.0) and 1 missing datapoint was treated as [Breaching].
+    email: succeeded
+
+disk: INSUFFICIENT_DATA -> OK
+    1 datapoint [44.0 (12:21)] was not greater than the threshold (80.0).
+    email: succeeded
+
+cpu: OK -> ALARM
+    1 datapoint [90.3 (12:21)] was greater than the threshold (80.0).
+    email: succeeded
+
+website: OK -> ALARM
+    2 datapoints [0.0 (12:26), 0.0 (12:25)] were less than the threshold (1.0).
+    email: succeeded
+
+disk: OK -> ALARM
+    2 datapoints [88.0 (12:26), 88.0 (12:25)] were greater than the threshold (80.0).
+    email: succeeded
+
+cpu: ALARM -> OK
+    1 datapoint [14.3 (12:19)] was not greater than the threshold (80.0).
+    email: succeeded
+
+website: ALARM -> OK
+    1 datapoint [1.0 (12:29)] was not less than the threshold (1.0).
+    email: succeeded
+
+disk: ALARM -> OK
+    1 datapoint [44.0 (12:29)] was not greater than the threshold (80.0).
+    email: succeeded
+
+cpu: OK -> ALARM
+    2 datapoints [99.4 (12:26), 98.0 (12:21)] were greater than the threshold (80.0).
+    email: succeeded

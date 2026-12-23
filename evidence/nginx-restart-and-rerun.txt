@@ -1,0 +1,23 @@
+Killing Nginx to see if systemd brings it back:
+
+nginx main process: 4572
+after kill -9: activating
+8 seconds later: active, main process 6996
+website: 200
+restarts: 1
+
+
+Running the playbook a second time:
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=21   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+
+After a reboot:
+
+nginx: active
+ssh: active
+ufw: active
+cron: active
+Status: active
+<p> lines on the page: 2

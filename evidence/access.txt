@@ -1,0 +1,37 @@
+SSH attempts that should fail:
+
+ubuntu (default account):
+ubuntu@<server-ip>: Permission denied (publickey).
+root:
+root@<server-ip>: Permission denied (publickey).
+sysadmin with webeditor's key:
+sysadmin@<server-ip>: Permission denied (publickey).
+sysadmin with a password only:
+sysadmin@<server-ip>: Permission denied (publickey).
+
+
+Ports from outside:
+
+22 open
+80 open
+443 no answer
+3306 no answer
+8080 no answer
+
+
+What webeditor can and can't do:
+
+$ sudo nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ sudo systemctl reload nginx
+ok
+$ sudo systemctl stop nginx
+sudo: a password is required
+$ sudo cat /etc/shadow
+sudo: a password is required
+$ touch /etc/nginx/test
+touch: cannot touch '/etc/nginx/test': Permission denied
+$ sudo -l
+User webeditor may run the following commands on web01:
+    (root) NOPASSWD: /usr/sbin/nginx -t, /usr/bin/systemctl reload nginx

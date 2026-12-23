@@ -1,0 +1,39 @@
+$ sudo backup-site.sh
+backup-site: saved site-Wed.tar.gz (7293 bytes)
+--- allowed
+
+$ aws s3api list-objects-v2 --bucket linux-server-lab-<account> --prefix backups/ --query Contents[].[Key,Size] --output text
+backups/site-Wed.tar.gz	7293
+backups/site-Wed.tar.gz.sha256	82
+
+--- not allowed
+
+$ aws s3api delete-object --bucket linux-server-lab-<account> --key backups/site-Wed.tar.gz
+An error occurred (AccessDenied) when calling the DeleteObject operation: User: arn:aws:sts::<account>:assumed-role/linux-server-lab/<instance> is not authorized to perform: s3:DeleteObject on resource: "arn:aws:s3:::linux-server-lab-<account>/backups/site-Wed.tar.gz"
+
+$ aws s3api put-object --bucket linux-server-lab-<account> --key other/test.txt --body /tmp/x
+An error occurred (AccessDenied) when calling the PutObject operation: User: arn:aws:sts::<account>:assumed-role/linux-server-lab/<instance> is not authorized to perform: s3:PutObject on resource: "arn:aws:s3:::linux-server-lab-<account>/other/test.txt"
+
+$ aws s3api list-objects-v2 --bucket linux-server-lab-<account>
+An error occurred (AccessDenied) when calling the ListObjectsV2 operation: User: arn:aws:sts::<account>:assumed-role/linux-server-lab/<instance> is not authorized to perform: s3:ListBucket on resource: "arn:aws:s3:::linux-server-lab-<account>"
+
+$ aws s3api list-buckets
+An error occurred (AccessDenied) when calling the ListBuckets operation: User: arn:aws:sts::<account>:assumed-role/linux-server-lab/<instance> is not authorized to perform: s3:ListAllMyBuckets
+
+$ aws s3api put-bucket-versioning --bucket linux-server-lab-<account> --versioning-configuration Status=Suspended
+An error occurred (AccessDenied) when calling the PutBucketVersioning operation: User: arn:aws:sts::<account>:assumed-role/linux-server-lab/<instance> is not authorized to perform: s3:PutBucketVersioning on resource: "arn:aws:s3:::linux-server-lab-<account>"
+
+$ aws cloudwatch put-metric-data --namespace SomethingElse --metric-name x --value 1
+An error occurred (AccessDenied) when calling the PutMetricData operation: User: arn:aws:sts::<account>:assumed-role/linux-server-lab/<instance> is not authorized to perform: cloudwatch:PutMetricData
+
+$ aws ec2 describe-instances
+An error occurred (UnauthorizedOperation) when calling the DescribeInstances operation: You are not authorized to perform this operation. User: arn:aws:sts::<account>:assumed-role/linux-server-lab/<instance> is not authorized to perform: ec2:DescribeInstances
+
+$ aws iam list-users
+An error occurred (AccessDenied) when calling the ListUsers operation: User: arn:aws:sts::<account>:assumed-role/linux-server-lab/<instance> is not authorized to perform: iam:ListUsers on resource: arn:aws:iam::<account>:user/
+
+
+Letting cron run it instead (set to every minute for the test):
+
+cron line:
+(root) CMD (/usr/local/sbin/backup-site.sh > /dev/null 2>&1)

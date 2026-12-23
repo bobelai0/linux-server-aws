@@ -1,0 +1,50 @@
+Before the playbook:
+
+0.0.0.0:22
+127.0.0.53%lo:53
+127.0.0.54:53
+[::]:22
+Status: inactive
+maxauthtries 6
+permitrootlogin without-password
+passwordauthentication no
+x11forwarding yes
+
+After:
+
+$ sudo ufw status verbose
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    Anywhere
+80/tcp                     ALLOW IN    Anywhere
+22/tcp (v6)                ALLOW IN    Anywhere (v6)
+80/tcp (v6)                ALLOW IN    Anywhere (v6)
+
+$ sudo sshd -T (hardened settings)
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+x11forwarding no
+allowusers sysadmin
+allowusers webeditor
+
+$ sudo ss -tlnp
+127.0.0.54:53 users:(("systemd-resolve",))
+0.0.0.0:22 users:(("sshd",),("systemd",))
+0.0.0.0:80 users:(("nginx",),("nginx",),("nginx",))
+127.0.0.53%lo:53 users:(("systemd-resolve",))
+[::]:22 users:(("sshd",),("systemd",))
+
+$ id sysadmin; id webeditor
+uid=1001(sysadmin) gid=1001(sysadmin) groups=1001(sysadmin),27(sudo)
+uid=1002(webeditor) gid=1002(webeditor) groups=1002(webeditor)
+
+enabled
+enabled
+enabled
