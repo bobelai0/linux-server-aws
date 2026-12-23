@@ -33,5 +33,5 @@ for kind in Versions DeleteMarkers; do
 done
 aws s3api delete-bucket --bucket "$BUCKET"
 
-echo "Anything still tagged (terminated servers show up for about an hour):"
+echo "Anything still tagged (terminated servers and their disks show up for a while):"
 aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=$NAME --query 'ResourceTagMappingList[].ResourceARN' --output text
