@@ -1,0 +1,10 @@
+{
+  "Rules": [
+    {
+      "ID": "delete-old-versions",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "backups/" },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 30 }
+    }
+  ]
+}
