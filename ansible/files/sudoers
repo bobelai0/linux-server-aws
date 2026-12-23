@@ -1,0 +1,4 @@
+# sysadmin signs in with a key and has no password, so sudo can't ask for one
+sysadmin ALL=(ALL) NOPASSWD: ALL
+# webeditor can check the config and reload Nginx, nothing else
+webeditor ALL=(root) NOPASSWD: /usr/sbin/nginx -t, /usr/bin/systemctl reload nginx

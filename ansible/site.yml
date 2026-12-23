@@ -1,0 +1,167 @@
+# Sets up the whole server. Run: ansible-playbook site.yml -e backup_bucket=your-bucket
+- name: Set up the web server
+  hosts: web
+  become: true
+  vars:
+    region: us-east-2
+    site_dir: /var/www/mapleridge
+
+  tasks:
+    # Packages
+    - name: Install packages
+      ansible.builtin.apt:
+        name: [nginx, ufw, unattended-upgrades]
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install the AWS CLI
+      community.general.snap:
+        name: aws-cli
+        classic: true
+
+    # Users
+    - name: Create sysadmin, who has full sudo
+      ansible.builtin.user:
+        name: sysadmin
+        groups: sudo
+        append: true
+        shell: /bin/bash
+
+    - name: Create webeditor, who can only change the website
+      ansible.builtin.user:
+        name: webeditor
+        shell: /bin/bash
+
+    - name: Add each user's SSH key
+      ansible.posix.authorized_key:
+        user: "{{ item }}"
+        key: "{{ lookup('file', 'keys/' + item + '.pub') }}"
+        exclusive: true
+      loop: [sysadmin, webeditor]
+
+    - name: Add sudo rules
+      ansible.builtin.copy:
+        src: sudoers
+        dest: /etc/sudoers.d/lab-users
+        mode: "0440"
+        validate: visudo -cf %s
+
+    # SSH
+    - name: Harden SSH
+      ansible.builtin.copy:
+        src: sshd-hardening.conf
+        # sshd uses the first value it finds, so this has to load before 50-cloud-init.conf
+        dest: /etc/ssh/sshd_config.d/00-hardening.conf
+        mode: "0644"
+      notify: Restart ssh
+
+    # Firewall
+    - name: Allow SSH and HTTP
+      community.general.ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop: ["22", "80"]
+
+    - name: Turn on UFW and block everything else coming in
+      community.general.ufw:
+        state: enabled
+        default: deny
+        direction: incoming
+
+    # Website
+    - name: Create the site folder
+      ansible.builtin.file:
+        path: "{{ site_dir }}"
+        state: directory
+        owner: webeditor
+        group: www-data
+        mode: "0755"
+
+    - name: Add a starter page if there isn't one
+      ansible.builtin.copy:
+        src: index.html
+        dest: "{{ site_dir }}/index.html"
+        owner: webeditor
+        group: www-data
+        mode: "0644"
+        force: false
+
+    - name: Add the Nginx site
+      ansible.builtin.copy:
+        src: nginx-site.conf
+        dest: /etc/nginx/sites-available/mapleridge
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Turn the site on
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/mapleridge
+        dest: /etc/nginx/sites-enabled/mapleridge
+        state: link
+      notify: Reload nginx
+
+    - name: Turn the default site off
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+
+    - name: Create the systemd override folder
+      ansible.builtin.file:
+        path: /etc/systemd/system/nginx.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Restart Nginx by itself if it crashes
+      ansible.builtin.copy:
+        src: nginx-override.conf
+        dest: /etc/systemd/system/nginx.service.d/override.conf
+        mode: "0644"
+      notify: Restart nginx
+
+    - name: Start Nginx now and on boot
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    # Backups and monitoring
+    - name: Save the bucket name and region for the scripts
+      ansible.builtin.copy:
+        content: |
+          BUCKET={{ backup_bucket }}
+          AWS_DEFAULT_REGION={{ region }}
+        dest: /etc/default/site-backup
+        mode: "0644"
+
+    - name: Install the scripts
+      ansible.builtin.copy:
+        src: "../scripts/{{ item }}"
+        dest: "/usr/local/sbin/{{ item }}"
+        mode: "0755"
+      loop: [backup-site.sh, restore-site.sh, health-check.sh]
+
+    - name: Schedule the backup and health check
+      ansible.builtin.copy:
+        src: site-cron
+        dest: /etc/cron.d/site-jobs
+        mode: "0644"
+
+  handlers:
+    - name: Restart ssh
+      ansible.builtin.systemd_service:
+        name: ssh
+        state: restarted
+
+    - name: Reload nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: reloaded
+
+    - name: Restart nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: restarted
+        daemon_reload: true
