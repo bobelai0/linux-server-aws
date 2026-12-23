@@ -9,23 +9,18 @@ One Ubuntu server on EC2 that runs a small website with Nginx. The website is fo
 ## How it fits together
 
 ```mermaid
-flowchart LR
-    V["Visitors"] -- "port 80" --> SG
+flowchart TB
+    V["Visitors"] -- "port 80" --> SG["Security group"]
     ME["My PC"] -- "port 22, SSH key" --> SG
-    subgraph AWS["AWS, us-east-2"]
-        SG["Security group"] --> EC2
-        subgraph EC2["EC2 t3.micro, Ubuntu 24.04"]
-            UFW["UFW"] --> NGINX["Nginx<br>(systemd)"]
-            CRON["cron"] --> BK["backup-site.sh<br>every night"]
-            CRON --> HC["health-check.sh<br>every minute"]
-            HC -. checks .-> NGINX
-        end
-        BK --> S3["S3 bucket<br>private, versioned"]
-        HC --> CW["CloudWatch<br>3 alarms"]
-        EC2 -- CPU --> CW
-        CW --> SNS["SNS"]
+    SG --> UFW
+    subgraph EC2["EC2 t3.micro, Ubuntu 24.04"]
+        UFW["UFW"] --> NGINX["Nginx (systemd)"]
+        NGINX -. checked by .-> HC["health-check.sh<br>cron, every minute"]
+        NGINX -. "site and config" .-> BK["backup-site.sh<br>cron, every night"]
     end
-    SNS --> MAIL["Email"]
+    BK --> S3["S3 bucket<br>private, versioned"]
+    HC --> CW["CloudWatch alarms<br>website, disk, CPU"]
+    CW --> SNS["SNS"] --> MAIL["Email"]
 ```
 
 There are no AWS keys on the server. It uses an IAM role to reach S3 and CloudWatch.
